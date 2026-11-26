@@ -100,7 +100,7 @@ function registerStudioAds({ appId, version, getSettingsWindow }) {
         if (action === "click") shell.openExternal(current.target).catch(() => {});
         if (!current.report || current.seen.has(action)) return;
         current.seen.add(action);
-        fetch(`${current.endpoint}/events`, {
+        return fetch(`${current.endpoint}/events`, {
             method: "POST", redirect: "error", signal: AbortSignal.timeout(2500),
             headers: { "content-type": "application/json" },
             body: JSON.stringify({ ...current.report, event_id: randomUUID(), event_type: action })

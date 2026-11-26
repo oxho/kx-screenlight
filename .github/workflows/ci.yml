@@ -1,82 +1,38 @@
-name: CI Build
+name: K-x Screenlight Windows installer
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [codex/kx-screenlight]
+  workflow_dispatch:
 
-env:
- BRANCH_NAME: ${{ github.head_ref || github.ref_name }} 
+permissions:
+  contents: read
 
 jobs:
-  build:
-    name: Build all
+  windows:
     runs-on: windows-2025
-
+    defaults:
+      run:
+        working-directory: 屏光 构建
     steps:
       - uses: actions/checkout@v4
-        name: Read repository
-      
-      - name: Set up Node.js 22
-        uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: 'npm'
-          
-      - name: Get package.json info
-        id: info
-        uses: jaywcjlove/github-action-package@main
-          
-      - name: Prepare dependencies
-        run: npm i
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          
-      - name: Build assets
-        run: npm run parcel-build
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          
-      - name: Build Win32 installer
-        run: npm exec electron-builder -- --x64 --config.extraMetadata.versionBuild="${{ steps.info.outputs.version }}+${{ github.sha }}" --config.win.artifactName="Twinkle.Tray.v${{ steps.info.outputs.version }}.exe" --publish="never"
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          
+          path: 屏光 构建
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run build
+      - name: Hash installer
+        shell: pwsh
+        run: |
+          $installer = @(Get-ChildItem dist/KxScreenlight-*-Setup.exe)
+          if ($installer.Count -ne 1) { throw 'Expected one Setup.exe' }
+          $hash = (Get-FileHash -Algorithm SHA256 $installer[0].FullName).Hash.ToLowerInvariant()
+          "$hash  $($installer[0].Name)" | Set-Content dist/SHA256.txt -Encoding utf8
       - uses: actions/upload-artifact@v4
-        name: Upload Win32 installer
         with:
-          name: twinkle-tray-exe-${{ steps.info.outputs.version }}-${{ github.sha }}
-          path: dist/*.exe
-
-      - name: Get current date
-        id: date
-        uses: Kaven-Universe/github-action-current-date-time@v1
-        with:
-          format: "YYYY.1MMDD.1HHmm"
-          
-      - name: Build x64 AppX
-        if: ${{ env.BRANCH_NAME == 'master' || env.BRANCH_NAME == 'ci-test' }}
-        run: npm exec electron-builder -- --x64 --win appx --config.npmRebuild=false --config.extraMetadata.versionBuild="${{ steps.info.outputs.version }}+${{ github.sha }}" --config.extraMetadata.version=${{ steps.date.outputs.time }} --config.extraMetadata.name=twinkle-tray-appx --config.win.artifactName="Twinkle.Tray.v${{ steps.info.outputs.version }}-store.appx" --publish="never"
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          
-      - uses: actions/upload-artifact@v4
-        name: Upload x64 AppX
-        if: ${{ env.BRANCH_NAME == 'master' || env.BRANCH_NAME == 'ci-test' }}
-        with:
-          name: twinkle-tray-appx-x64-${{ steps.info.outputs.version }}-${{ github.sha }}
-          path: dist/*-store.appx
-          
-      - name: Build ARM64 Modules
-        if: ${{ env.BRANCH_NAME == 'master' || env.BRANCH_NAME == 'ci-test' }}
-        run: npx electron-rebuild --arch arm64 --types "prod"
-          
-      - name: Build ARM64 AppX
-        if: ${{ env.BRANCH_NAME == 'master' || env.BRANCH_NAME == 'ci-test' }}
-        run: npm exec electron-builder -- --arm64 --win appx --config.extraMetadata.versionBuild="${{ steps.info.outputs.version }}+${{ github.sha }}" --config.extraMetadata.version=${{ steps.date.outputs.time }} --config.extraMetadata.name=twinkle-tray-appx --config.win.artifactName="Twinkle.Tray.v${{ steps.info.outputs.version }}-store-arm64.appx" --config.npmRebuild=false --publish="never"
-        env:
-            GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-            
-      - uses: actions/upload-artifact@v4
-        name: Upload ARM64 AppX
-        if: ${{ env.BRANCH_NAME == 'master' || env.BRANCH_NAME == 'ci-test' }}
-        with:
-          name: twinkle-tray-appx-arm64-${{ steps.info.outputs.version }}-${{ github.sha }}
-          path: dist/*-store-arm64.appx
+          name: KxScreenlight-Windows-x64
+          if-no-files-found: error
+          path: |
+            屏光 构建/dist/KxScreenlight-*-Setup.exe
+            屏光 构建/dist/SHA256.txt
