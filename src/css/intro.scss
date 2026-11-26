@@ -109,3 +109,16 @@ body[data-is-win11="true"] {
         }
     }
 }
+.kx-intro-steps {
+    margin: 32px auto;
+    max-width: 340px;
+    padding: 12px 28px 24px;
+    text-align: left;
+    border: 1px solid var(--window-border);
+    border-radius: 16px;
+    background: var(--tray-background-base);
+}
+
+.kx-intro-steps p {
+    margin-top: 12px;
+}

@@ -19,6 +19,8 @@ import MonitorFeatures from "./MonitorFeatures"
 import { SettingsOption, SettingsChild } from "./SettingsOption";
 import SafeRender from "./SafeRender";
 
+import { mountSettingsAd } from "../settings-ad"
+import ScreenSetup from "./ScreenSetup.jsx"
 import DefaultIcon from "../assets/tray-icons/dark/icon@4x.png"
 import MDL2Icon from "../assets/tray-icons/dark/mdl2@4x.png"
 import FluentIcon from "../assets/tray-icons/dark/fluent@4x.png"
@@ -153,6 +155,7 @@ export default class SettingsWindow extends PureComponent {
         this.sendSettingsTimeout = false
         this.sendSettingsValues = {}
         this.settingsPageRef = React.createRef()
+        this.adRef = React.createRef()
         this.addFeatureInputRef = React.createRef()
         this.addFeatureOKRef = React.createRef()
         this.addFeatureCancelRef = React.createRef()
@@ -170,6 +173,7 @@ export default class SettingsWindow extends PureComponent {
     }
 
     componentDidMount() {
+        this.stopAds = mountSettingsAd(this.adRef.current, window.kxSettingsAds)
         window.addEventListener("monitorsUpdated", this.recievedMonitors)
         window.addEventListener("settingsUpdated", this.recievedSettings)
         window.addEventListener("localizationUpdated", (e) => { this.setState({ languages: e.detail.languages });  T.setLocalizationData(e.detail.desired, e.detail.default)}); 
@@ -196,7 +200,6 @@ export default class SettingsWindow extends PureComponent {
                     updateProgress: e.detail.progress
                 })
             })
-            window.checkForUpdates()
         }
         window.ipc.send('get-window-history')
         window.ipc.send("sendSettingsWindowPos")
@@ -1139,6 +1142,10 @@ export default class SettingsWindow extends PureComponent {
         </div>)
     }
 
+    componentWillUnmount() {
+        this.stopAds?.()
+    }
+
     render() {
         return (
             <SafeRender>
@@ -1209,7 +1216,6 @@ export default class SettingsWindow extends PureComponent {
                                         </div>
                                     )} />
 
-                                    <SettingsOption title={T.t("SETTINGS_GENERAL_ANALYTICS_TITLE")} description={T.h("SETTINGS_GENERAL_ANALYTICS_DESC", '<a href="javascript:window.openURL(\'privacy-policy\')">' + T.t("SETTINGS_GENERAL_ANALYTICS_LINK") + '</a>')} input={this.renderToggle("analytics")} />
 
                                 </div>
 
@@ -1287,7 +1293,6 @@ export default class SettingsWindow extends PureComponent {
                                                     <input type="number" min="-180" max="180" value={window.settings.adjustmentTimeLongitude * 1} onChange={(e) => this.setSetting("adjustmentTimeLongitude", e.target.value)} style={{width: "100%", boxSizing: "border-box"}} />
                                                 </div>
                                                 {/* I'll write better CSS later, I promise. */}
-                                                <div><label style={{opacity:0}}>Get {T.t("SETTINGS_TIME_SUN_GET")}</label><input type="button" className="button" onClick={() => window.ipc.send("get-coordinates")} value={T.t("SETTINGS_TIME_SUN_GET")} style={{lineHeight:"1.3",padding:(document.body.dataset.isWin11 === 'true' ? "9px" : "8px"),marginLeft:"6px"}} /></div>
                                             </div>
                                         </SettingsChild>
                                     </SettingsOption>
@@ -1328,6 +1333,7 @@ export default class SettingsWindow extends PureComponent {
 
 
                             <SettingsPage current={this.state.activePage} id="monitors">
+                                {this.state.activePage === "monitors" && <ScreenSetup monitors={this.state.monitors} settings={this.state.rawSettings} />}
 
                                 <div className="pageSection">
                                     <div className="sectionTitle">{T.t("GENERIC_ALL_DISPLAYS")}</div>
@@ -1494,6 +1500,7 @@ export default class SettingsWindow extends PureComponent {
                                     <div className="sectionTitle">{T.t("SETTINGS_UPDATES_TITLE")}</div>
                                     <p>{T.h("SETTINGS_UPDATES_VERSION", '<b>' + (window.version ? `${window.version}${window.versionTag && window.versionBuild ? ` (${window.versionBuild})` : ""}` : "not available") + '</b>')}</p>
                                     {this.getUpdate()}
+                                    <p>基于 Twinkle Tray，由 Xander Frangos 和贡献者开发，遵循 MIT 许可。</p>
                                 </div>
                                 <div className="pageSection" style={{ display: (window.isAppX ? "none" : (this.isSection("updates") ? "block" : "none")) }}>
                                     <SettingsOption title={T.t("SETTINGS_UPDATES_AUTOMATIC_TITLE")} description={T.t("SETTINGS_UPDATES_AUTOMATIC_DESC")} input={this.renderToggle("checkForUpdates")} />
@@ -1584,6 +1591,7 @@ export default class SettingsWindow extends PureComponent {
 
                                 </div>
                             </SettingsPage>
+                            <div className="kx-settings-ad" ref={this.adRef} hidden />
 
 
 

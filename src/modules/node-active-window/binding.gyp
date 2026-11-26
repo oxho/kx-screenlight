@@ -18,7 +18,7 @@
 					],
 					"msvs_settings": {
 						"VCCLCompilerTool": {
-							"AdditionalOptions": [
+							"AdditionalOptions": ["/utf-8",
 								"/std:c++17"
 							]
 						}

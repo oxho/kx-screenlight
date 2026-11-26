@@ -1,12 +1,12 @@
 {
-  "name": "twinkle-tray",
-  "version": "1.17.2",
-  "description": "Manage the brightness of monitors from your system tray",
+  "name": "kx-screenlight",
+  "version": "0.1.0",
+  "description": "K-x屏光，多屏亮度调节工具",
   "main": "src/electron.js",
   "scripts": {
     "start": "electron . --dev",
     "parcel": "node src/parcel.js --mode dev",
-    "parcel-build": "node src/parcel.js --mode build",
+    "parcel-build": "cross-env NODE_OPTIONS=--openssl-legacy-provider node src/parcel.js --mode build",
     "clean": "npm ci",
     "dev": "electron . --dev",
     "electron-build": "electron-builder --x64",
@@ -17,7 +17,7 @@
     "arm64": "npm run parcel-build && electron-builder --arm64 -c.extraMetadata.name=twinkle-tray-arm64 -c.win.artifactName=\"${productName} v${version}-arm64.${ext}\" -c.win.compression=normal",
     "rebuild-ddcci-dev": "npm rebuild @hensm/ddcci",
     "appx-arm64": "npm run parcel-build && electron-builder --arm64 -w appx -c.extraMetadata.name=twinkle-tray-appx -c.win.artifactName=\"${productName} v${version}-store-arm64.${ext}\"",
-    "build": "npm ci & npm run parcel-build && npm run electron-build",
+    "build": "npm ci && npm run parcel-build && electron-builder --win nsis --x64 --publish never",
     "build-all": "npm run build && npm run appx && npm run appx-arm64",
     "test-wmibridge": "node src/modules/wmi-bridge/example.js"
   },
@@ -52,10 +52,13 @@
     "native-reg": "^1.1.1"
   },
   "build": {
-    "productName": "Twinkle Tray",
-    "appId": "com.xanderfrangos.twinkle-tray",
+    "productName": "K-x屏光",
+    "appId": "studio.kaizhi.kx-screenlight",
     "compression": "normal",
-    "electronLanguages": ["en-US"],
+    "electronLanguages": [
+      "en-US",
+      "zh-CN"
+    ],
     "directories": {
       "buildResources": "resources"
     },
@@ -128,7 +131,11 @@
       "!node_modules/minizlib/*",
       "!node_modules/usb/libusb",
       "!node_modules/usb/prebuilds/*",
-      "node_modules/usb/prebuilds/${platform}-${arch}/*"
+      "node_modules/usb/prebuilds/${platform}-${arch}/*",
+      "LICENSE",
+      "NOTICE.md",
+      "src/assets/logo.ico",
+      "src/studio-ads.js"
     ],
     "extraResources": [
       "node_modules\\wmi-client\\lib\\*",
@@ -150,9 +157,8 @@
       "target": [
         "nsis"
       ],
-      "artifactName": "${productName} v${version}.${ext}",
-      "icon": "src/assets/logo.ico",
-      "legalTrademarks": "Xander Frangos"
+      "artifactName": "KxScreenlight-${version}-x64-Setup.${ext}",
+      "icon": "src/assets/logo.ico"
     },
     "appx": {
       "publisherDisplayName": "Xander Frangos",
@@ -166,9 +172,17 @@
       "customExtensionsPath": "resources/appx/extensions.xml"
     },
     "nsis": {
-      "deleteAppDataOnUninstall": true,
+      "deleteAppDataOnUninstall": false,
       "include": "resources/nsis/installer.nsh",
-      "warningsAsErrors": false
+      "warningsAsErrors": false,
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": false,
+      "createStartMenuShortcut": false,
+      "installerLanguages": [
+        "zh_CN",
+        "en_US"
+      ]
     }
   },
   "devDependencies": {

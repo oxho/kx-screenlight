@@ -2,6 +2,7 @@
   "targets": [
     {
       "target_name": "windows-hdr",
+      "msvs_settings": {"VCCLCompilerTool": {"AdditionalOptions": ["/utf-8"]}},
       "cflags!": [ ],
       "cflags_cc!": [ ],
       "conditions": [

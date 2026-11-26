@@ -273,3 +273,7 @@ window.versionTag = getArgumentVars().appVersionTag
 window.versionBuild = getArgumentVars().appBuild
 window.isAppX = (getArgumentVars().appName == "twinkle-tray-appx" ? true : false)
 window.settingsPath = getArgumentVars().settingsPath
+window.kxSettingsAds = {
+    load: () => ipc.invoke("kx-ads:load"),
+    interact: (id, type) => ipc.invoke("kx-ads:interact", id, type)
+};

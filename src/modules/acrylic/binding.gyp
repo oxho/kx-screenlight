@@ -2,6 +2,7 @@
   "targets": [
     {
       "target_name": "acrylic",
+      "msvs_settings": {"VCCLCompilerTool": {"AdditionalOptions": ["/utf-8"]}},
       "cflags!": [ "-fno-exceptions" ],
       "cflags_cc!": [ "-fno-exceptions" ],
       "conditions": [

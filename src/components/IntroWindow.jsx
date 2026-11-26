@@ -1,7 +1,6 @@
 import React, { PureComponent } from "react";
 import TranslateReact from "../TranslateReact"
 import AppLogo from "../assets/logo.png"
-import IntroVideo from "../assets/intro-video.mp4"
 
 let T = new TranslateReact({}, {})
 
@@ -19,11 +18,11 @@ export default class IntroWindow extends PureComponent {
     render() {
         return (
             <div className="page">
-                <img src={AppLogo} />
+                <img src={AppLogo} alt="K-x屏光" />
                 <div className="intro-title">{T.t("INTRO_TITLE")}</div>
                 <p>{T.t("INTRO_INSTRUCTIONS")}</p>
-                <video id="video" width="400" height="300" preload={true} loop={true}><source src={IntroVideo} type="video/mp4" /></video>
-                <a className="button" onClick={window.closeIntro}>{T.t("GENERIC_CLOSE")}</a>
+                <div className="kx-intro-steps"><p>1. 连接显示器</p><p>2. 从托盘打开屏光</p><p>3. 逐屏调整或联动亮度</p></div>
+                <button className="button" onClick={window.closeIntro}>{T.t("GENERIC_CLOSE")}</button>
             </div>
         );
     }

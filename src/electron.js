@@ -29,7 +29,7 @@ if (!singleInstanceLock) {
   try { Utils.handleProcessedArgs(Utils.processArgs(process.argv, app), knownDisplaysPath, settingsPath).then(() => app.exit()) } catch (e) { app.exit() }
   return false
 } else {
-  console.log("Starting Twinkle Tray...")
+  console.log("正在启动 K-x屏光…")
   app.on('second-instance', handleCommandLine)
 }
 
@@ -401,35 +401,6 @@ function willPauseMouseEvents(time = 10000) {
 
 
 
-// Analytics
-let analyticsInterval = false
-let analyticsFrequency = 1000 * 60 * 29 // 29 minutes
-let lastAnalyticsPing = 0
-
-function pingAnalytics() {
-  // Skip if too recent
-  if (Date.now() < lastAnalyticsPing + (1000 * 60 * 28)) return false;
-
-  const analytics = require('ga4-mp').createClient("Y1YTliQdTL-moveI0z1TLA", "G-BQ22ZK4BPY", settings.uuid)
-  console.log("\x1b[34mAnalytics:\x1b[0m sending with UUID " + settings.uuid)
-
-  let events = []
-  events.push({
-    name: "page_view",
-    params: {
-      page_location: app.name + "/" + "v" + appVersion + "/" + (appBuild ? appBuild : ""),
-      page_title: app.name + "/" + "v" + appVersion,
-      page_referrer: app.name,
-      os_version: require("os").release(),
-      app_type: app.name,
-      app_version: appVersion,
-      engagement_time_msec: 1
-    }
-  })
-  analytics.send(events)
-  lastAnalyticsPing = Date.now()
-}
-
 let monitors = {}
 let mainWindow;
 let tray = null
@@ -485,11 +456,11 @@ const defaultSettings = {
   hdrDisplays: {},
   sdrAsMainSliderDisplays: {},
   sdrAsMainSlider: false,
-  checkForUpdates: !isDev,
+  checkForUpdates: false,
   dismissedUpdate: '',
-  language: "system",
+  language: "zh_Hans",
   names: {},
-  analytics: !isDev,
+
   scrollShortcut: true,
   scrollShortcutAmount: 2,
   scrollFlyoutAmount: 2,
@@ -908,19 +879,6 @@ function processSettings(newSettings = {}, sendUpdate = true) {
       lastCheck = false
       settings.dismissedUpdate = false
       checkForUpdates()
-    }
-
-    if (settings.analytics) {
-      pingAnalytics()
-      if (analyticsInterval) {
-        clearInterval(analyticsInterval)
-      }
-      analyticsInterval = setInterval(pingAnalytics, analyticsFrequency)
-    } else {
-      analytics = false
-      if (analyticsInterval) {
-        clearInterval(analyticsInterval)
-      }
     }
 
     if (rebuildTray) {
@@ -1484,9 +1442,9 @@ async function updateStartupOption(openAtLogin) {
     */
 
     if(openAtLogin) {
-      enableStartup('electron.app.Twinkle Tray', app.getPath('exe'))
+      enableStartup('studio.kaizhi.kx-screenlight', app.getPath('exe'))
     } else {
-      disableStartup('electron.app.Twinkle Tray')
+      disableStartup('studio.kaizhi.kx-screenlight')
     }
   }
 
@@ -1728,12 +1686,8 @@ function getTrayIconPath() {
 }
 
 function getAccentColors() {
-  let detectedAccent = "0078d7"
+  const detectedAccent = "596ce2"
   const colors = AccentColors.getAccentColors()
-  try {
-    if (systemPreferences.getAccentColor().length == 8)
-      detectedAccent = systemPreferences.getAccentColor().substr(0, 6)
-  } catch (e) { console.log("Couldn't get accent color from registry!") }
   const accent = Color("#" + detectedAccent, "hex")
   const matchLumi = (color, level) => {
     let adjusted = color.hsl()
@@ -1756,7 +1710,7 @@ function getAccentColors() {
   }
 
   // Merge in new format
-  outColors = Object.assign(outColors, colors)
+  outColors = Object.assign({}, colors, outColors)
 
   return outColors
 }
@@ -2418,16 +2372,17 @@ ipcMain.on('pause-updates', pauseMonitorUpdates)
 ipcMain.on('open-url', (event, url) => {
   if (url === "ms-store") {
     require("electron").shell.openExternal("ms-windows-store://pdp/?productid=9PLJWWSV01LK")
-  } else if (url === "privacy-policy") {
-    require("electron").shell.openExternal("https://twinkletray.com/privacy-policy.html")
+
   } else if (url === "troubleshooting-features") {
     require("electron").shell.openExternal("https://github.com/xanderfrangos/twinkle-tray/wiki/Display-Detection-&-Support-Issues#disabling-monitor-detection-methods-available-in-v1140")
   }
 })
 
 ipcMain.on('get-update', (event, version) => {
+  if (typeof latestVersion?.downloadURL !== "string" || version?.downloadURL !== latestVersion.downloadURL ||
+      !latestVersion.downloadURL.startsWith("https://github.com/oxho/kx-screenlight/releases/download/")) return
   latestVersion.error = false
-  getLatestUpdate(version)
+  getLatestUpdate(latestVersion)
 })
 
 ipcMain.on('panel-height', (event, height) => {
@@ -2533,7 +2488,7 @@ function createPanel(toggleOnLoad = false, isRefreshing = false, showOnLoad = tr
     skipTaskbar: true,
     resizable: false,
     type: "toolbar",
-    title: "Twinkle Tray Flyout",
+    title: "K-x屏光 · 亮度",
     maximizable: false,
     minimizable: false,
     webPreferences: {
@@ -2984,7 +2939,10 @@ function windowMatchesProfile(window) {
 function applyProfileBrightness(profile) {
   try {
     Object.values(monitors)?.forEach(monitor => {
-      updateBrightness(monitor.id, profile.monitors[monitor.id], true, "brightness")
+      const level = profile.monitors?.[monitor.id]
+      if (typeof level === "number" && Number.isFinite(level)) {
+        updateBrightness(monitor.id, level, true, "brightness")
+      }
     })
     sendToAllWindows('monitors-updated', monitors)
   } catch (e) {
@@ -3294,7 +3252,7 @@ function createTray() {
 
   const { Tray } = require('electron')
   tray = new Tray(getTrayIconPath())
-  tray.setToolTip('Twinkle Tray' + (isDev ? " (Dev)" : ""))
+  tray.setToolTip('K-x屏光' + (isDev ? " (Dev)" : ""))
   setTrayMenu()
   tray.on("click", async () => toggleTray(true))
 
@@ -3415,7 +3373,7 @@ function setTrayPercent() {
       }
       if (i > 0) {
         averagePerc = Math.floor(averagePerc / i)
-        tray.setToolTip('Twinkle Tray' + (isDev ? " (Dev)" : "") + ' (' + averagePerc + '%)')
+        tray.setToolTip('K-x屏光' + (isDev ? " (Dev)" : "") + ' (' + averagePerc + '%)')
       }
     }
   } catch (e) {
@@ -3521,8 +3479,8 @@ function showIntro() {
     minimizable: false,
     frame: false,
     transparent: true,
-    icon: './src/assets/logo.ico',
-    title: "Twinkle Tray",
+    icon: path.join(__dirname, "assets/logo.ico"),
+    title: "K-x屏光",
     webPreferences: {
       preload: path.join(__dirname, 'intro-preload.js'),
       devTools: settings.isDev,
@@ -3567,6 +3525,7 @@ ipcMain.on('close-intro', (event, newSettings) => {
 //
 
 let settingsWindow
+require("./studio-ads").registerStudioAds({ appId: "b281dd3344b8", version: appVersion, getSettingsWindow: () => settingsWindow })
 function createSettings() {
 
   if (settingsWindow != null) {
@@ -3588,15 +3547,13 @@ function createSettings() {
     minimizable: true,
     backgroundColor: "#00000000",
     frame: false,
-    icon: './src/assets/logo.ico',
-    title: "Twinkle Tray Settings",
+    icon: path.join(__dirname, "assets/logo.ico"),
+    title: "K-x屏光 · 设置",
     webPreferences: {
       preload: path.join(__dirname, 'settings-preload.js'),
       devTools: settings.isDev,
       nodeIntegration: true,
       contextIsolation: false,
-      allowRunningInsecureContent: true,
-      webSecurity: false,
       zoomFactor: 1.0,
       additionalArguments: ["jsVars" + Buffer.from(JSON.stringify({
         appName: app.name,
@@ -3634,11 +3591,8 @@ function createSettings() {
     }, 100)
 
     // Prevent links from opening in Electron
-    settingsWindow.webContents.on('will-navigate', (e, url) => {
-      if (url.indexOf("http://localhost:3000") !== 0 || url.indexOf("file://") !== 0) return false;
-      e.preventDefault()
-      require('electron').shell.openExternal(url)
-    })
+    settingsWindow.webContents.on('will-navigate', event => event.preventDefault())
+    settingsWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   })
 
   // Sort Time of Day Adjustments
@@ -3696,8 +3650,10 @@ checkForUpdates = async (force = false) => {
   try {
     if (isAppX === false) {
       console.log("Checking for updates...")
-      fetch("https://api.github.com/repos/xanderfrangos/twinkle-tray/releases").then((response) => {
-        response.json().then((releases) => {
+      fetch("https://api.github.com/repos/oxho/kx-screenlight/releases").then((response) => {
+        if (!response.ok) return
+        return response.json().then((releases) => {
+          if (!Array.isArray(releases)) return
           let foundVersion = false
           for (let release of releases) {
             if (!(settings.branch === "master" && release.prerelease === true)) {
@@ -3707,12 +3663,17 @@ checkForUpdates = async (force = false) => {
               const appVersionValue = Utils.getVersionValue(`v${app.getVersion()}`)
               if(versionParsed < appVersionValue) continue;
 
+              const installer = release.assets?.find(asset =>
+                /^KxScreenlight-.*-x64-Setup\.exe$/i.test(asset.name ?? "") &&
+                asset.browser_download_url?.startsWith("https://github.com/oxho/kx-screenlight/releases/download/")
+              )
+              if (!installer) continue
               foundVersion = true
               latestVersion = {
                 releaseURL: (release.html_url),
                 version: release.tag_name,
-                downloadURL: release.assets[0]["browser_download_url"],
-                filesize: release.assets[0]["size"],
+                downloadURL: installer.browser_download_url,
+                filesize: installer.size,
                 changelog: release.body,
                 show: false,
                 error: false
@@ -3729,7 +3690,7 @@ checkForUpdates = async (force = false) => {
           }
 
         })
-      });
+      }).catch(console.error);
     }
   } catch (e) {
     console.log(e)
@@ -4408,42 +4369,7 @@ function handleBackgroundUpdate(force = false) {
   }, 1000)
 }
 
-let lastCoordCheck = { value: { lat: 0, long: 0}, ts: 0 }
-async function getUserCoordinates() {
-  if(Date.now() - 10000 < lastCoordCheck.ts) return lastCoordCheck.value;
-  try {
-    if (isAppX === false) {
-      console.log("Getting geolocation...")
-      const response = await fetch("https://geo.twinkletray.com/")
-      if(response.status === 200) {
-        const coordinates = {
-          lat: response.headers.get("X-Geo-Lat"),
-          long: response.headers.get("X-Geo-Long")
-        }
-        if(typeof coordinates.lat === "string" && typeof coordinates.long === "string") {
-          console.log("Coordinates: ", coordinates)
-          lastCoordCheck.value = coordinates
-          lastCoordCheck.ts = Date.now()
-          return coordinates
-        }
-        throw("Couldn't get coordinates. Returned: " . JSON.stringify(coordinates))
-      }
-    }
-  } catch (e) {
-    console.log(e)
-  }
-}
 
-async function getAndApplyUserCoordinates() {
-  try {
-    const coordinates = await getUserCoordinates()
-    writeSettings({adjustmentTimeLongitude: coordinates.long, adjustmentTimeLatitude: coordinates.lat}, true, true)
-  } catch(e) {
-    console.log(e)
-  }
-}
-
-ipcMain.on('get-coordinates', getAndApplyUserCoordinates)
 
 /*
 

@@ -16,7 +16,7 @@
                 "<!@(node -p \"require('node-addon-api').include\")"
             ],
             'msvs_settings': {
-                'VCCLCompilerTool': { "ExceptionHandling": 1, 'AdditionalOptions': [ '/permissive' ] }
+                'VCCLCompilerTool': { "ExceptionHandling": 1, 'AdditionalOptions': [ '/permissive', '/utf-8' ] }
             },
             'defines': ['NAPI_DISABLE_CPP_EXCEPTIONS'],
         }

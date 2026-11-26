@@ -1128,3 +1128,65 @@ body[data-is-win11="true"] {
 .try-catch-failure {
     user-select: auto;
 }
+.kx-screen-setup ul {
+    padding: 0;
+    list-style: none;
+}
+
+.kx-screen-setup li,
+.kx-screen-setup form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 10px 0;
+}
+
+.kx-screen-setup li {
+    justify-content: space-between;
+    padding: 12px;
+    border: 1px solid var(--window-border);
+    border-radius: 10px;
+}
+
+.kx-screen-setup small {
+    display: block;
+    margin-top: 5px;
+    color: var(--page-text-mid);
+}
+
+.kx-settings-ad {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 18px 12px 24px;
+    padding: 12px;
+    border: 1px solid var(--window-border);
+    border-radius: 10px;
+}
+
+.kx-settings-ad[hidden] {
+    display: none;
+}
+
+.kx-settings-ad button {
+    color: inherit;
+    cursor: pointer;
+}
+
+.kx-ad-open {
+    display: flex;
+    flex: 1;
+    gap: 12px;
+    align-items: center;
+    background: transparent;
+    border: 0;
+    text-align: left;
+}
+
+.kx-ad-open img {
+    display: block;
+    width: min(36%, 176px);
+    max-height: 75px;
+    object-fit: contain;
+    border-radius: 6px;
+}

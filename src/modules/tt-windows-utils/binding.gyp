@@ -9,7 +9,7 @@
         "<!@(node -p \"require('node-addon-api').include\")"
       ],
       'msvs_settings': {
-        'VCCLCompilerTool': { "ExceptionHandling": 1, 'AdditionalOptions': [ '-std:c++17' ] }
+        'VCCLCompilerTool': { "ExceptionHandling": 1, 'AdditionalOptions': [ '/std:c++17', '/utf-8' ] }
       },
       'defines': [ 'NAPI_CPP_EXCEPTIONS' ],
     },
@@ -22,7 +22,7 @@
         "<!@(node -p \"require('node-addon-api').include\")"
       ],
       'msvs_settings': {
-        'VCCLCompilerTool': { "ExceptionHandling": 1, 'AdditionalOptions': [ '-std:c++17' ] }
+        'VCCLCompilerTool': { "ExceptionHandling": 1, 'AdditionalOptions': [ '/std:c++17', '/utf-8' ] }
       },
       'defines': [ 'NAPI_CPP_EXCEPTIONS' ],
     },
@@ -31,6 +31,7 @@
       "cflags!": [ "-fno-exceptions" ],
       "cflags_cc!": [ "-fno-exceptions" ],
       "sources": [ "windows_window_material.cc" ],
+      "msvs_settings": {"VCCLCompilerTool": {"AdditionalOptions": ["/utf-8"]}},
       "include_dirs": [
         "<!@(node -p \"require('node-addon-api').include\")"
       ],
@@ -47,7 +48,7 @@
       	}],
       ],
       'msvs_settings': {
-        'VCCLCompilerTool': { "ExceptionHandling": 1, 'AdditionalOptions': [ '-std:c++17' ] }
+        'VCCLCompilerTool': { "ExceptionHandling": 1, 'AdditionalOptions': [ '/std:c++17', '/utf-8' ] }
       },
       "include_dirs": [
         "<!@(node -p \"require('node-addon-api').include\")"
@@ -65,7 +66,7 @@
       	}],
       ],
       'msvs_settings': {
-        'VCCLCompilerTool': { "ExceptionHandling": 1, 'AdditionalOptions': [ '-std:c++17' ] }
+        'VCCLCompilerTool': { "ExceptionHandling": 1, 'AdditionalOptions': [ '/std:c++17', '/utf-8' ] }
       },
       "include_dirs": [
         "<!@(node -p \"require('node-addon-api').include\")"

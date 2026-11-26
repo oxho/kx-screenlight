@@ -225,3 +225,18 @@ html body[data-is-win11="true"], html body[data-is-win11="true"] {
         forced-color-adjust: none;
     }
 }
+body {
+    --page-background: #f4f6ff;
+    --tray-background-base: #e9edfa;
+    --window-border: #d2dbf1;
+    --sidebar-item-hover: #b4c4f05e;
+    --button-primary-background: #b8c7ff;
+}
+
+html body[data-theme="dark"] {
+    --page-background: #151f39;
+    --tray-background-base: #172541;
+    --window-border: #3c4b70;
+    --sidebar-item-hover: #6176ad4d;
+    --button-primary-background: #596ce2;
+}
