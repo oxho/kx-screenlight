@@ -4,6 +4,7 @@ const { ipcMain, shell } = require("electron");
 const slot = "settings.banner";
 const origin = "https://8.137.20.181";
 const maxArtworkBytes = 2 * 1024 * 1024;
+const platform = { win32: "Windows", darwin: "macOS", linux: "Linux" }[process.platform] || process.platform;
 
 function serverOrigin() {
     const override = process.env.KX_AD_TEST_ORIGIN;
@@ -77,7 +78,7 @@ function registerStudioAds({ appId, version, getSettingsWindow }) {
             current.target = target.href;
             current.report = row.campaign_id && row.creative_id && row.creative_version ? {
                 slot, campaign_id: row.campaign_id, creative_id: row.creative_id, creative_version: row.creative_version,
-                app_version: version, is_test: row.is_test === true, exposure_id: current.exposureId
+                platform, app_version: version, is_test: row.is_test === true, exposure_id: current.exposureId
             } : null;
             current.endpoint = endpoint;
             active.set(contents, current);
